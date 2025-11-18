@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#667eea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Автомат Check-in Систем</title>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+      animation: fadeIn 0.5s;
+    }
+    
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    
+    .header .subtitle {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      animation: slideUp 0.5s;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+      font-size: 14px;
+    }
+    
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+    
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .trip-status {
+      display: none;
+      padding: 20px;
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      border-radius: 15px;
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .trip-status.active {
+      display: block;
+      animation: slideUp 0.5s;
+    }
+    
+    .trip-status h3 {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 15px;
+    }
+    
+    .stat-box {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    
+    .stat-box .value {
+      font-size: 28px;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 5px;
+    }
+    
+    .stat-box .label {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 15px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn:active {
+      transform: scale(0.95);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+      color: white;
+      box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+    }
+    
+    .btn-warning {
+      background: linear-gradient(135deg, #ffd93d, #f6c23e);
+      color: #333;
+      box-shadow: 0 10px 30px rgba(255, 217, 61, 0.3);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      color: white;
+      box-shadow: 0 10px 30px rgba(67, 233, 123, 0.3);
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .btn-grid {
+      display: grid;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .emoji {
+      font-size: 28px;
+      margin-right: 10px;
+    }
+    
+    .alert {
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      animation: slideDown 0.3s;
+    }
+    
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 2px solid #c3e6cb;
+    }
+    
+    .alert-danger {
+      background: #f8d7da;
+      color: #721c24;
+      border: 2px solid #f5c6cb;
+    }
+    
+    .alert-warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 2px solid #ffeaa7;
+    }
+    
+    .alert-info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 2px solid #bee5eb;
+    }
+    
+    .checkpoint-history {
+      margin-top: 20px;
+    }
+    
+    .checkpoint-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    
+    .checkpoint-item .icon {
+      font-size: 24px;
+      margin-right: 15px;
+    }
+    
+    .checkpoint-item .info {
+      flex: 1;
+    }
+    
+    .checkpoint-item .title {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .checkpoint-item .time {
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+    
+    .loading-spinner.active {
+      display: block;
+    }
+    
+    .spinner {
+      border: 4px solid rgba(102, 126, 234, 0.3);
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    .offline-badge {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #ff6b6b;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 1000;
+      display: none;
+    }
+    
+    .offline-badge.show {
+      display: block;
+      animation: slideDown 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <div class="offline-badge" id="offlineBadge">
+    📴 Offline
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <h1>🚗 Автомат Check-in</h1>
+      <p class="subtitle">100км бүрт автоматаар бүртгэх</p>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <!-- Эхлүүлэх форм -->
+    <div class="card" id="setupCard">
+      <h3 style="margin-bottom: 20px;">📝 Мэдээлэл оруулах</h3>
+      
+      <div class="form-group">
+        <label>👤 Ажилчны нэр</label>
+        <input type="text" id="workerName" placeholder="Нэрээ оруулна уу...">
+      </div>
+      
+      <div class="form-group">
+        <label>🚗 Тээврийн хэрэгсэл</label>
+        <select id="vehicleType">
+          <option value="">Сонгоно уу...</option>
+          <option value="Машин">Машин</option>
+          <option value="Ачааны машин">Ачааны машин</option>
+          <option value="Микроавтобус">Микроавтобус</option>
+          <option value="Автобус">Автобус</option>
+          <option value="Мотоцикл">Мотоцикл</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>🎯 Очих газар</label>
+        <input type="text" id="destination" placeholder="Төвд">
+      </div>
+      
+      <button class="btn btn-primary" onclick="startTrip()">
+        <span class="emoji">🚀</span>
+        Аялал эхлүүлэх
+      </button>
+    </div>
+
+    <!-- Аяллын статус -->
+    <div class="trip-status" id="tripStatus">
+      <h3>🚗 Аялал явагдаж байна</h3>
+      
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="value" id="totalDistance">0</span>
+          <span class="label">КМ явсан</span>
+        </div>
+        <div class="stat-box">
+          <span class="value" id="checkpointCount">0</span>
+          <span class="label">Check-in</span>
+        </div>
+        <div class="stat-box">
+          <span class="value" id="nextCheckpoint">100</span>
+          <span class="label">Дараагийн (км)</span>
+        </div>
+        <div class="stat-box">
+          <span class="value" id="tripDuration">00:00</span>
+          <span class="label">Хугацаа</span>
+        </div>
+      </div>
+      
+      <div class="btn-grid" style="margin-top: 25px;">
+        <button class="btn btn-danger pulse" onclick="sendSOS()">
+          <span class="emoji">🆘</span>
+          ЯАРАЛТАЙ ТУСЛАМЖ
+        </button>
+        
+        <button class="btn btn-warning" onclick="vehicleChange()">
+          <span class="emoji">🔄</span>
+          Тээврийн хэрэгсэл солих
+        </button>
+        
+        <button class="btn btn-primary" onclick="restStop()">
+          <span class="emoji">☕</span>
+          Амрах (5-15 мин)
+        </button>
+        
+        <button class="btn btn-success" onclick="endTrip()">
+          <span class="emoji">🏁</span>
+          Аялал дуусгах
+        </button>
+      </div>
+    </div>
+
+    <!-- Check-in түүх -->
+    <div class="card" id="historyCard" style="display: none;">
+      <h3 style="margin-bottom: 15px;">📍 Check-in түүх</h3>
+      <div class="checkpoint-history" id="checkpointHistory"></div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-spinner" id="loadingSpinner">
+      <div class="spinner"></div>
+      <p>Боловсруулж байна...</p>
+    </div>
+  </div>
+
+  <script>
+    // ============ ТОХИРГОО ============
+    const CONFIG = {
+      GOOGLE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzxkkHwsY0wgflwj89gkruwREYW_XnhkyjgnM8n5T66wAa3iT_yFztYqCBVH4JJQl9g/exec',
+      CHECK_INTERVAL: 30000, // 30 секунд тутамд шалгах
+      DISTANCE_THRESHOLD: 100, // 100 км
+      SOS_PHONE: '+976-86008214', '+976-99652962', '+976-99272775', // Яаралтай утас
+      TELEGRAM_BOT_TOKEN: '7410413270:AAEiod9XbgmCTeoRUpPIZjZPK1Tm_ZN7FCE',
+      TELEGRAM_CHAT_ID: '5660137647'
+    };
+
+    // ============ ГЛОБАЛ ХУВЬСАГЧ ============
+    let tripActive = false;
+    let startPosition = null;
+    let lastCheckpointDistance = 0;
+    let totalDistance = 0;
+    let checkpointCount = 0;
+    let tripStartTime = null;
+    let trackingInterval = null;
+    let watchId = null;
+    let checkpointHistory = [];
+
+    // ============ ЭХЛҮҮЛЭХ ============
+    window.addEventListener('load', () => {
+      loadSavedData();
+      updateOnlineStatus();
+      
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+    });
+
+    // ============ АЯЛАЛ ЭХЛҮҮЛЭХ ============
+    async function startTrip() {
+      const workerName = document.getElementById('workerName').value.trim();
+      const vehicleType = document.getElementById('vehicleType').value;
+      const destination = document.getElementById('destination').value.trim();
+
+      if (!workerName || !vehicleType || !destination) {
+        showAlert('warning', '⚠️ Бүх талбарыг бөглөнө үү!');
+        return;
+      }
+
+      showLoading(true);
+
+      try {
+        // GPS эхлүүлэх
+        const position = await getCurrentPosition();
+        
+        startPosition = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          timestamp: Date.now()
+        };
+
+        tripActive = true;
+        tripStartTime = Date.now();
+        totalDistance = 0;
+        checkpointCount = 0;
+        lastCheckpointDistance = 0;
+        checkpointHistory = [];
+
+        // Хадгалах
+        const tripData = {
+          workerName,
+          vehicleType,
+          destination,
+          startPosition,
+          startTime: new Date().toISOString()
+        };
+        
+        localStorage.setItem('currentTrip', JSON.stringify(tripData));
+        localStorage.setItem('workerName', workerName);
+
+        // Server руу илгээх
+        await sendToServer({
+          type: 'trip_start',
+          ...tripData,
+          gps: `${startPosition.lat},${startPosition.lng}`
+        });
+
+        // UI засах
+        document.getElementById('setupCard').style.display = 'none';
+        document.getElementById('tripStatus').classList.add('active');
+        document.getElementById('historyCard').style.display = 'block';
+
+        // GPS tracking эхлүүлэх
+        startTracking();
+        
+        showAlert('success', '✅ Аялал эхэллээ! Аюулгүй замдаа! 🙏');
+        vibrate([100, 50, 100]);
+
+      } catch (error) {
+        showAlert('danger', '❌ GPS асаалттай эсэхийг шалгана уу!');
+        console.error(error);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // ============ GPS TRACKING ============
+    function startTracking() {
+      // Continuous tracking
+      if (navigator.geolocation) {
+        watchId = navigator.geolocation.watchPosition(
+          handlePositionUpdate,
+          handlePositionError,
+          {
+            enableHighAccuracy: true,
+            maximumAge: 10000,
+            timeout: 5000
+          }
+        );
+      }
+
+      // Interval шалгах
+      trackingInterval = setInterval(updateTripStats, 10000);
+    }
+
+    function handlePositionUpdate(position) {
+      if (!tripActive || !startPosition) return;
+
+      const currentPos = {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude
+      };
+
+      // Зай тооцоолох
+      const distanceFromStart = calculateDistance(
+        startPosition.lat,
+        startPosition.lng,
+        currentPos.lat,
+        currentPos.lng
+      );
+
+      totalDistance = distanceFromStart;
+
+      // 100км болсон эсэх шалгах
+      const kmPassed = Math.floor(totalDistance);
+      const nextCheckpoint = Math.floor((lastCheckpointDistance + CONFIG.DISTANCE_THRESHOLD));
+
+      if (kmPassed >= nextCheckpoint) {
+        autoCheckIn(currentPos, kmPassed);
+        lastCheckpointDistance = kmPassed;
+      }
+
+      updateTripStats();
+    }
+
+    function handlePositionError(error) {
+      console.error('GPS алдаа:', error);
+      showAlert('warning', '⚠️ GPS сигнал сул байна. Сүлжээ шалгана уу.');
+    }
+
+    // ============ АВТОМАТ CHECK-IN ============
+    async function autoCheckIn(position, distance) {
+      checkpointCount++;
+      
+      const checkpoint = {
+        number: checkpointCount,
+        distance: distance,
+        position: position,
+        timestamp: new Date().toISOString(),
+        type: 'auto'
+      };
+
+      checkpointHistory.push(checkpoint);
+      
+      // UI шинэчлэх
+      updateCheckpointHistory();
+      
+      // Server руу илгээх
+      const tripData = JSON.parse(localStorage.getItem('currentTrip'));
+      
+      await sendToServer({
+        type: 'checkpoint',
+        workerName: tripData.workerName,
+        vehicleType: tripData.vehicleType,
+        checkpointNumber: checkpointCount,
+        distance: distance,
+        gps: `${position.lat},${position.lng}`,
+        timestamp: checkpoint.timestamp,
+        autoGenerated: true
+      });
+
+      // Мэдэгдэл
+      showAlert('success', `📍 Checkpoint ${checkpointCount}: ${distance} км бүртгэгдлээ!`);
+      vibrate([200]);
+
+      // Push notification (browser)
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('✅ Auto Check-in', {
+          body: `${distance} км явлаа`,
+          icon: '/icon-192.png'
+        });
+      }
+    }
+
+    // ============ SOS ФУНКЦ ============
+    async function sendSOS() {
+      const confirmed = confirm(
+        '🚨 ЯАРАЛТАЙ ТУСЛАМЖ ДУУДАХ УУ?\n\n' +
+        '• Админ ШУУД мэдэгдэл авна\n' +
+        '• Таны байршил илгээгдэнэ\n' +
+        '• Тусламж ирэх болно\n\n' +
+        'Үргэлжлүүлэх үү?'
+      );
+
+      if (!confirmed) return;
+
+      showLoading(true);
+
+      try {
+        const position = await getCurrentPosition();
+        const tripData = JSON.parse(localStorage.getItem('currentTrip'));
+
+        const sosData = {
+          type: 'SOS',
+          workerName: tripData.workerName,
+          vehicleType: tripData.vehicleType,
+          gps: `${position.coords.latitude},${position.coords.longitude}`,
+          googleMapsLink: `https://maps.google.com/?q=${position.coords.latitude},${position.coords.longitude}`,
+          timestamp: new Date().toISOString(),
+          distance: Math.floor(totalDistance),
+          duration: formatDuration(Date.now() - tripStartTime)
+        };
+
+        // Server руу илгээх
+        await sendToServer(sosData);
+
+        // Telegram мэдэгдэл
+        await sendTelegramAlert(sosData);
+
+        // SMS (опционал)
+        // await sendSMS(sosData);
+
+        showAlert('danger', 
+          `🚨 SOS ИЛГЭЭГДЛЭЭ!\n\n` +
+          `Таны байршил: ${sosData.gps}\n` +
+          `Тусламж ирж байна! 💪\n\n` +
+          `Яаралтай утас: ${CONFIG.SOS_PHONE}`
+        );
+
+        // Дуу дохио
+        vibrate([500, 200, 500, 200, 500, 200, 500]);
+
+        // Түүхэнд нэмэх
+        checkpointHistory.push({
+          ...sosData,
+          number: 'SOS',
+          type: 'sos'
+        });
+        updateCheckpointHistory();
+
+      } catch (error) {
+        alert(
+          '❌ Алдаа гарлаа!\n\n' +
+          `Яаралтай утас руу залгана уу:\n${CONFIG.SOS_PHONE}`
+        );
+        vibrate([1000]);
+        console.error(error);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // ============ ТЭЭВРИЙН ХЭРЭГСЭЛ СОЛИХ ============
+    async function vehicleChange() {
+      const newVehicle = prompt(
+        '🔄 Шинэ тээврийн хэрэгслийн төрөл:\n\n' +
+        'Жишээ: Автобус, Такси, Микроавтобус'
+      );
+
+      if (!newVehicle) return;
+
+      showLoading(true);
+
+      try {
+        const position = await getCurrentPosition();
+        const tripData = JSON.parse(localStorage.getItem('currentTrip'));
+        
+        const oldVehicle = tripData.vehicleType;
+        tripData.vehicleType = newVehicle;
+        localStorage.setItem('currentTrip', JSON.stringify(tripData));
+
+        await sendToServer({
+          type: 'vehicle_change',
+          workerName: tripData.workerName,
+          oldVehicle: oldVehicle,
+          newVehicle: newVehicle,
+          gps: `${position.coords.latitude},${position.coords.longitude}`,
+          distance: Math.floor(totalDistance),
+          timestamp: new Date().toISOString()
+        });
+
+        checkpointHistory.push({
+          number: '🔄',
+          distance: Math.floor(totalDistance),
+          timestamp: new Date().toISOString(),
+          type: 'vehicle_change',
+          details: `${oldVehicle} → ${newVehicle}`
+        });
+        updateCheckpointHistory();
+
+        showAlert('success', `✅ Тээврийн хэрэгсэл солигдлоо: ${newVehicle}`);
+        vibrate([100]);
+
+      } catch (error) {
+        showAlert('danger', '❌ Алдаа гарлаа!');
+        console.error(error);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // ============ АМРАХ ============
+    async function restStop() {
+      const duration = prompt(
+        '☕ Хэдэн минут амрах вэ?\n\n' +
+        'Жишээ: 5, 10, 15'
+      );
+
+      if (!duration || isNaN(duration)) return;
+
+      showLoading(true);
+
+      try {
+        const position = await getCurrentPosition();
+        const tripData = JSON.parse(localStorage.getItem('currentTrip'));
+
+        await sendToServer({
+          type: 'rest_stop',
+          workerName: tripData.workerName,
+          duration: duration,
+          gps: `${position.coords.latitude},${position.coords.longitude}`,
+          distance: Math.floor(totalDistance),
+          timestamp: new Date().toISOString()
+        });
+
+        checkpointHistory.push({
+          number: '☕',
+          distance: Math.floor(totalDistance),
+          timestamp: new Date().toISOString(),
+          type: 'rest',
+          details: `${duration} минут амарч байна`
+        });
+        updateCheckpointHistory();
+
+        showAlert('info', `☕ ${duration} минут амраарай! Сайхан амраарай! 😊`);
+        vibrate([100]);
+
+      } catch (error) {
+        showAlert('danger', '❌ Алдаа гарлаа!');
+        console.error(error);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // ============ АЯЛАЛ ДУУСГАХ ============
+    async function endTrip() {
+      const confirmed = confirm(
+        '🏁 Аялал дуусгах уу?\n\n' +
+        `Нийт явсан: ${Math.floor(totalDistance)} км\n` +
+        `Check-in: ${checkpointCount} удаа\n` +
+        `Хугацаа: ${formatDuration(Date.now() - tripStartTime)}`
+      );
+
+      if (!confirmed) return;
+
+      showLoading(true);
+
+      try {
+        const position = await getCurrentPosition();
+        const tripData = JSON.parse(localStorage.getItem('currentTrip'));
+
+        await sendToServer({
+          type: 'trip_end',
+          workerName: tripData.workerName,
+          vehicleType: tripData.vehicleType,
+          totalDistance: Math.floor(totalDistance),
+          checkpointCount: checkpointCount,
+          duration: formatDuration(Date.now() - tripStartTime),
+          startTime: tripData.startTime,
+          endTime: new Date().toISOString(),
+          endGPS: `${position.coords.latitude},${position.coords.longitude}`
+        });
+
+        // Цэвэрлэх
+        stopTracking();
+        localStorage.removeItem('currentTrip');
+        
+        showAlert('success', 
+          '🎉 Аялал амжилттай дууслаа!\n\n' +
+          `Нийт: ${Math.floor(totalDistance)} км\n` +
+          `Баярлалаа! Дараа уулзая! 👋`
+        );
+
+        setTimeout(() => {
+          location.reload();
+        }, 3000);
+
+      } catch (error) {
+        showAlert('danger', '❌ Алдаа гарлаа!');
+        console.error(error);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // ============ TRACKING ЗОГСООХ ============
+    function stopTracking() {
+      tripActive = false;
+      
+      if (watchId) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      
+      if (trackingInterval) {
+        clearInterval(trackingInterval);
+        trackingInterval = null;
+      }
+    }
+
+    // ============ ХЭРЭГСЭЛ ФУНКЦҮҮД ============
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371; // км
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = 
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function toRad(deg) {
+      return deg * (Math.PI / 180);
+    }
+
+    function getCurrentPosition() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error('GPS дэмжигддэггүй'));
+          return;
+        }
+        
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        });
+      });
+    }
+
+    async function sendToServer(data) {
+      try {
+        const response = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        console.log('✅ Server response:', result);
+        return true;
+
+      } catch (error) {
+        console.error('❌ Server error:', error);
+        // Offline хадгалах
+        saveOfflineData(data);
+        throw error;
+      }
+    }
+
+    async function sendTelegramAlert(sosData) {
+      const message = 
+        `🚨 ЯАРАЛТАЙ ТУСЛАМЖ!\n\n` +
+        `👤 Ажилчин: ${sosData.workerName}\n` +
+        `🚗 Тээвэр: ${sosData.vehicleType}\n` +
+        `📍 Байршил: ${sosData.gps}\n` +
+        `🗺 Google Maps: ${sosData.googleMapsLink}\n` +
+        `📏 Явсан зам: ${sosData.distance} км\n` +
+        `⏱ Хугацаа: ${sosData.duration}\n` +
+        `🕐 Цаг: ${new Date().toLocaleString('mn-MN')}\n\n` +
+        `⚡ ШУУРХАЙ АРГА ХЭМЖЭЭ АВ!`;
+
+      try {
+        await fetch(`https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CONFIG.TELEGRAM_CHAT_ID,
+            text: message,
+            parse_mode: 'HTML'
+          })
+        });
+
+        // Байршил илгээх
+        await fetch(`https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/sendLocation`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CONFIG.TELEGRAM_CHAT_ID,
+            latitude: parseFloat(sosData.gps.split(',')[0]),
+            longitude: parseFloat(sosData.gps.split(',')[1])
+          })
+        });
+
+        console.log('✅ Telegram мэдэгдэл илгээгдлээ');
+      } catch (error) {
+        console.error('❌ Telegram алдаа:', error);
+      }
+    }
+
+    function updateTripStats() {
+      if (!tripActive) return;
+
+      document.getElementById('totalDistance').textContent = Math.floor(totalDistance);
+      document.getElementById('checkpointCount').textContent = checkpointCount;
+      
+      const nextCP = Math.ceil(totalDistance / CONFIG.DISTANCE_THRESHOLD) * CONFIG.DISTANCE_THRESHOLD;
+      document.getElementById('nextCheckpoint').textContent = nextCP;
+      
+      const duration = Date.now() - tripStartTime;
+      document.getElementById('tripDuration').textContent = formatDuration(duration);
+    }
+
+    function formatDuration(ms) {
+      const hours = Math.floor(ms / 3600000);
+      const minutes = Math.floor((ms % 3600000) / 60000);
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    }
+
+    function updateCheckpointHistory() {
+      const container = document.getElementById('checkpointHistory');
+      container.innerHTML = '';
+
+      checkpointHistory.slice().reverse().forEach(cp => {
+        const item = document.createElement('div');
+        item.className = 'checkpoint-item';
+        
+        let icon = '📍';
+        let title = `Checkpoint ${cp.number}`;
+        
+        if (cp.type === 'sos') {
+          icon = '🆘';
+          title = 'ЯАРАЛТАЙ ТУСЛАМЖ';
+        } else if (cp.type === 'vehicle_change') {
+          icon = '🔄';
+          title = 'Тээвэр солисон';
+        } else if (cp.type === 'rest') {
+          icon = '☕';
+          title = 'Амарч байна';
+        }
+
+        item.innerHTML = `
+          <div class="icon">${icon}</div>
+          <div class="info">
+            <div class="title">${title} - ${cp.distance || 0} км</div>
+            <div class="time">${new Date(cp.timestamp).toLocaleString('mn-MN')}</div>
+            ${cp.details ? `<div class="time">${cp.details}</div>` : ''}
+          </div>
+        `;
+        
+        container.appendChild(item);
+      });
+    }
+
+    function saveOfflineData(data) {
+      const offline = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
+      offline.push(data);
+      localStorage.setItem('offlineQueue', JSON.stringify(offline));
+    }
+
+    async function syncOfflineData() {
+      const offline = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
+      if (offline.length === 0) return;
+
+      console.log(`📤 ${offline.length} offline өгөгдөл sync хийж байна...`);
+      
+      const synced = [];
+      for (const data of offline) {
+        try {
+          await sendToServer(data);
+          synced.push(data);
+        } catch (error) {
+          console.error('Sync алдаа:', error);
+          break;
+        }
+      }
+
+      if (synced.length > 0) {
+        const remaining = offline.filter(item => !synced.includes(item));
+        localStorage.setItem('offlineQueue', JSON.stringify(remaining));
+        showAlert('success', `✅ ${synced.length} offline өгөгдөл илгээгдлээ!`);
+      }
+    }
+
+    function loadSavedData() {
+      const savedName = localStorage.getItem('workerName');
+      if (savedName) {
+        document.getElementById('workerName').value = savedName;
+      }
+
+      const currentTrip = localStorage.getItem('currentTrip');
+      if (currentTrip) {
+        const tripData = JSON.parse(currentTrip);
+        const confirmed = confirm(
+          '🔄 Үргэлжилсэн аялал байна!\n\n' +
+          `Ажилчин: ${tripData.workerName}\n` +
+          `Тээвэр: ${tripData.vehicleType}\n\n` +
+          'Үргэлжлүүлэх үү?'
+        );
+
+        if (confirmed) {
+          // TODO: Restore trip state
+          showAlert('info', '🔄 Аялал сэргээгдэж байна...');
+        } else {
+          localStorage.removeItem('currentTrip');
+        }
+      }
+
+      // Request notification permission
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    }
+
+    function updateOnlineStatus() {
+      const badge = document.getElementById('offlineBadge');
+      
+      if (navigator.onLine) {
+        badge.classList.remove('show');
+        syncOfflineData();
+      } else {
+        badge.classList.add('show');
+      }
+    }
+
+    function showAlert(type, message) {
+      const container = document.getElementById('alertContainer');
+      
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type}`;
+      alert.innerHTML = message.replace(/\n/g, '<br>');
+      
+      container.appendChild(alert);
+      
+      setTimeout(() => {
+        alert.remove();
+      }, 5000);
+    }
+
+    function showLoading(show) {
+      document.getElementById('loadingSpinner').classList.toggle('active', show);
+    }
+
+    function vibrate(pattern) {
+      if ('vibrate' in navigator) {
+        navigator.vibrate(pattern);
+      }
+    }
+  </script>
+</body>
+</html>
